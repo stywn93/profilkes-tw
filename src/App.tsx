@@ -9,6 +9,10 @@ import PelayananKesehatanPage from "./pages/Profilkes/PelayananKesehatanPage";
 import ResumePage from "./pages/Profilkes/ResumePage";
 import SdmkPage from "./pages/Profilkes/SdmkPage";
 import TopPenyakitPage from "./pages/Profilkes/TopPenyakitPage";
+import AkiPage from "./pages/Profilkes/AkiPage";
+import K1K6Page from "./pages/Profilkes/K1K6Page";
+import AkbPage from "./pages/Profilkes/AkbPage";
+import BblrPage from "./pages/Profilkes/BblrPage";
 
 // Route Profilkes (sidebar.md). Route template TailAdmin (calendar, forms,
 // tables, charts, UI elements, auth, profile, blank) dilepas 2026-11-25 —
@@ -40,11 +44,11 @@ export default function App() {
             {/* SDMK */}
             <Route path="/sdmk" element={<SdmkPage />} />
 
-            {/* KIA — data belum dimigrasi (Batch 3) */}
-            <Route path="/kia/aki" element={<ComingSoonPage title="Angka Kematian Ibu (AKI)" description="Kematian ibu hamil, bersalin, dan nifas per kecamatan (Tabel 23-25)." batch="Batch 3 (KIA)" />} />
-            <Route path="/kia/k1-k6" element={<ComingSoonPage title="K1 dan K6" description="Cakupan kunjungan ibu hamil K1 dan K6 per kecamatan (Tabel 26)." batch="Batch 3 (KIA)" />} />
-            <Route path="/kia/akb" element={<ComingSoonPage title="Angka Kematian Bayi (AKB)" description="Kematian neonatal, bayi, dan balita per kecamatan (Tabel 34-37)." batch="Batch 3 (KIA)" />} />
-            <Route path="/kia/bblr" element={<ComingSoonPage title="Berat Bayi Lahir Rendah (BBLR)" description="BBLR dan bayi prematur per kecamatan (Tabel 38)." batch="Batch 3 (KIA)" />} />
+            {/* KIA — Batch 3A: AKI, K1/K6, AKB, BBLR sudah ada datanya; Gizi & Imunisasi masih Batch 3B */}
+            <Route path="/kia/aki" element={<AkiPage />} />
+            <Route path="/kia/k1-k6" element={<K1K6Page />} />
+            <Route path="/kia/akb" element={<AkbPage />} />
+            <Route path="/kia/bblr" element={<BblrPage />} />
             <Route path="/kia/gizi" element={<ComingSoonPage title="Gizi" description="Status gizi balita dan suplementasi gizi (Tabel 28, 46-49)." batch="Batch 3 (KIA)" />} />
             <Route path="/kia/imunisasi" element={<ComingSoonPage title="Imunisasi" description="Imunisasi bayi, baduta, dan anak sekolah (Tabel 27, 41-45, 51)." batch="Batch 3 (KIA)" />} />
 

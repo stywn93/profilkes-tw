@@ -38,12 +38,12 @@ type NavItem = {
 const navItems: NavItem[] = [
   {
     icon: <GridIcon fontSize={24} />,
-    name: "Dashboard",
+    name: "Beranda",
     path: "/",
   },
   {
     icon: <PieChartIcon fontSize={24} />,
-    name: "Overview",
+    name: "Gambaran Umum",
     subItems: [
       { name: "Demografi Penduduk", path: "/demografi" },
       { name: "Resume Indikator", path: "/resume" },
@@ -51,7 +51,7 @@ const navItems: NavItem[] = [
   },
   {
     icon: <TableIcon fontSize={24} />,
-    name: "Pelayanan Kesehatan",
+    name: "Sarana Kesehatan",
     subItems: [
       { name: "Bed Occupancy Rate", path: "/pelayanan-kesehatan/bor" },
       { name: "Turn Over Interval", path: "/pelayanan-kesehatan/toi" },
@@ -64,14 +64,14 @@ const navItems: NavItem[] = [
   },
   {
     icon: <UserCircleIcon fontSize={24} />,
-    name: "SDMK",
+    name: "SDM Kesehatan",
     subItems: [
       { name: "Rangkuman Kondisi SDMK", path: "/sdmk" },
     ],
   },
   {
     icon: <BoxCubeIcon fontSize={24} />,
-    name: "Kesehatan Ibu dan Anak",
+    name: "Pembiayaan Kesehatan",
     subItems: [
       { name: "AKI", path: "/kia/aki" },
       { name: "K1 dan K6", path: "/kia/k1-k6" },
@@ -83,7 +83,7 @@ const navItems: NavItem[] = [
   },
   {
     icon: <ListIcon fontSize={24} />,
-    name: "Pencegahan dan Pengendalian Penyakit",
+    name: "Kesehatan Keluarga",
     subItems: [
       { name: "Diare", path: "/p2p/diare" },
       { name: "Kusta", path: "/p2p/kusta" },
@@ -91,6 +91,14 @@ const navItems: NavItem[] = [
       { name: "TBC", path: "/p2p/tbc" },
       { name: "HIV", path: "/p2p/hiv" },
       { name: "Hipertensi", path: "/p2p/hipertensi" },
+    ],
+  },
+  {
+    icon: <PageIcon fontSize={24} />,
+    name: "Pengendalian Penyakit",
+    subItems: [
+      { name: "Pengelolaan Air Minum Rumah Tangga", path: "/kesling/air-minum" },
+      { name: "STBM", path: "/kesling/stbm" },
     ],
   },
   {

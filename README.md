@@ -111,6 +111,8 @@ The backend runs on `http://localhost:3000` and provides:
 - `GET /api/diseases/top10?year=2025&type=outpatient` (Batch 1: Tabel 8)
 - `GET /api/sdmk/summary?year=2025` (Batch 2: Tabel 13-18, total kabupaten + STR + rasio)
 - `GET /api/sdmk/table?year=2025&table=13&category=all` (Batch 2: Tabel 13-18 per fasyankes; category: all, puskesmas, rumah_sakit, fasyankes_lain)
+- `GET /api/kia/summary?year=2025` (Batch 3A: Tabel 21-40, angka kunci KIA kabupaten)
+- `GET /api/kia/table?year=2025&table=21` (Batch 3A: Tabel 21-40 per puskesmas; table: 21, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 39, 40)
 
 ## Components
 

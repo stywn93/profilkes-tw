@@ -7,6 +7,8 @@ import { pool } from "../db.ts";
 // database/profilkes_indicators_batch1.sql (433 rows, 2025).
 // Batch 2 (2026-11-25): SDMK Tabel 13-18, seeded via
 // database/profilkes_indicators_batch2.sql (1106 rows, 2025).
+// Batch 3A (2026-11-25): KIA Tabel 21-40 (minus rollup 22/24/35), seeded via
+// database/profilkes_indicators_batch3a.sql (4730 rows, 2025).
 // Values are Excel cached values; Excel errors are NULL with
 // data_quality_flag='source_error', percentages >100% are kept as-is
 // with data_quality_flag='pct_over_100_needs_confirmation'.
@@ -454,6 +456,154 @@ router.get("/sdmk/table", async (request, response) => {
     });
   } catch {
     response.status(500).json({ error: "Unable to load SDMK table data." });
+  }
+});
+
+const KIA_TABLES = [
+  "21",
+  "23",
+  "25",
+  "26",
+  "27",
+  "28",
+  "29",
+  "30",
+  "31",
+  "32",
+  "33",
+  "34",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+] as const;
+
+// GET /api/kia/summary?year=2025
+// Angka kunci KIA tingkat kabupaten dari baris TOTAL tiap tabel 3A
+// (plus baris kabupaten T21 R33 angka lahir mati dan T25 R31 share
+// penyebab kematian ibu). T40 IMD TOTAL di-flag di seed (5.308 vs jumlah
+// puskesmas 5.262); nilai tampil apa adanya.
+router.get("/kia/summary", async (request, response) => {
+  const year = parseYear(request);
+  if (year === null) {
+    yearError(response);
+    return;
+  }
+  try {
+    const [rows] = await pool.query<IndicatorRow[]>(
+      `SELECT ${INDICATOR_COLUMNS} FROM profilkes_indicators
+       WHERE report_year = ? AND source_table IN (${KIA_TABLES.map((t) => `'Tabel ${t}'`).join(", ")})
+       AND region_type IN ('total', 'kabupaten')
+       ORDER BY id ASC`,
+      [year],
+    );
+    const pick = (code: string, regionType = "total") => {
+      const row = rows.find((r) => r.metricCode === code && r.regionType === regionType);
+      return row ? toNumber(row.total) : null;
+    };
+    const pickPct = (code: string, regionType = "total") => {
+      const row = rows.find((r) => r.metricCode === code && r.regionType === regionType);
+      return row ? toNumber(row.percentage) : null;
+    };
+    response.json({
+      year,
+      data: {
+        births: {
+          total: pick("T21-lahir_total"),
+          liveBirths: pick("T21-lahir_hidup_total"),
+          stillbirths: pick("T21-lahir_mati_total"),
+          stillbirthRate: pick("T21-angka_lahir_mati_total", "kabupaten"),
+        },
+        maternalDeaths: {
+          total: pick("T23-kematian_ibu_total"),
+          pregnant: pick("T23-kematian_ibu_hamil"),
+          childbirth: pick("T23-kematian_ibu_bersalin"),
+          postpartum: pick("T23-kematian_ibu_nifas"),
+          causes: {
+            hypertension: pick("T25-penyebab_hipertensi"),
+            hemorrhage: pick("T25-penyebab_perdarahan"),
+            nonObstetric: pick("T25-penyebab_non_obstetrik"),
+          },
+        },
+        coverage: {
+          pregnantWomen: pick("T26-ibu_hamil_jumlah"),
+          k1Pct: pickPct("T26-k1_pct"),
+          k6Pct: pickPct("T26-k6_pct"),
+          facilityDeliveryPct: pickPct("T26-persalinan_fasyankes_pct"),
+          kfCompletePct: pickPct("T26-kf_lengkap_pct"),
+        },
+        infantDeaths: {
+          neonatal: pick("T34-kematian_neonatal_total"),
+          postNeonatal: pick("T34-kematian_postneonatal_total"),
+          infant: pick("T34-kematian_bayi_total"),
+          underFive: pick("T34-kematian_anak_balita_total"),
+          total: pick("T34-kematian_total"),
+        },
+        lowBirthWeight: {
+          weighed: pick("T38-ditimbang_total_jumlah"),
+          bblr: pick("T38-bblr_total_jumlah"),
+          bblrPct: pickPct("T38-bblr_total_pct"),
+          preterm: pick("T38-prematur_total_jumlah"),
+        },
+        neonatalCare: {
+          kn1Pct: pickPct("T39-kn1_total_pct"),
+          knCompletePct: pickPct("T39-kn_lengkap_total_pct"),
+          imdPct: pickPct("T40-imd_pct"),
+          exclusiveBreastfeedingPct: pickPct("T40-asi_eksklusif_pct"),
+        },
+      },
+    });
+  } catch {
+    response.status(500).json({ error: "Unable to load KIA summary data." });
+  }
+});
+
+// GET /api/kia/table?year=2025&table=21
+// Baris per puskesmas untuk satu tabel KIA 3A, plus baris TOTAL.
+// Baris tingkat kabupaten (T21 R33, T25 R31) tidak ikut — itu ada di
+// /api/kia/summary.
+router.get("/kia/table", async (request, response) => {
+  const year = parseYear(request);
+  if (year === null) {
+    yearError(response);
+    return;
+  }
+  const table = typeof request.query.table === "string" ? request.query.table : null;
+  if (table === null || !(KIA_TABLES as readonly string[]).includes(table)) {
+    response.status(400).json({
+      error: `The table query parameter must be one of ${KIA_TABLES.join(", ")}.`,
+    });
+    return;
+  }
+  try {
+    const [rows] = await pool.query<IndicatorRow[]>(
+      `SELECT ${INDICATOR_COLUMNS} FROM profilkes_indicators
+       WHERE report_year = ? AND source_table = ? AND region_type != 'kabupaten'
+       ORDER BY id ASC`,
+      [year, `Tabel ${table}`],
+    );
+    response.json({
+      year,
+      table,
+      data: rows.map((r) => ({
+        metricCode: r.metricCode,
+        metricName: r.metricName,
+        section: r.section,
+        sectionName: r.sectionName,
+        regionType: r.regionType,
+        regionName: r.regionName,
+        male: toNumber(r.male),
+        female: toNumber(r.female),
+        total: toNumber(r.total),
+        percentage: toNumber(r.percentage),
+        unit: r.unit,
+        sourceReference: r.sourceReference,
+        dataQualityFlag: r.dataQualityFlag,
+      })),
+    });
+  } catch {
+    response.status(500).json({ error: "Unable to load KIA table data." });
   }
 });
 

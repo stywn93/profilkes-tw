@@ -220,4 +220,86 @@ export async function fetchSdmkTable(
   return payload.data as SdmkTableRow[];
 }
 
+// Batch 3A (2026-11-25): KIA (Tabel 21-40).
+// Baris /kia/table: seperti SdmkTableRow (ResumeIndicator + region).
+export interface KiaTableRow extends ResumeIndicator {
+  regionType: string;
+  regionName: string;
+}
+
+export interface KiaSummary {
+  births: {
+    total: number | null;
+    liveBirths: number | null;
+    stillbirths: number | null;
+    stillbirthRate: number | null;
+  };
+  maternalDeaths: {
+    total: number | null;
+    pregnant: number | null;
+    childbirth: number | null;
+    postpartum: number | null;
+    causes: {
+      hypertension: number | null;
+      hemorrhage: number | null;
+      nonObstetric: number | null;
+    };
+  };
+  coverage: {
+    pregnantWomen: number | null;
+    k1Pct: number | null;
+    k6Pct: number | null;
+    facilityDeliveryPct: number | null;
+    kfCompletePct: number | null;
+  };
+  infantDeaths: {
+    neonatal: number | null;
+    postNeonatal: number | null;
+    infant: number | null;
+    underFive: number | null;
+    total: number | null;
+  };
+  lowBirthWeight: {
+    weighed: number | null;
+    bblr: number | null;
+    bblrPct: number | null;
+    preterm: number | null;
+  };
+  neonatalCare: {
+    kn1Pct: number | null;
+    knCompletePct: number | null;
+    imdPct: number | null;
+    exclusiveBreastfeedingPct: number | null;
+  };
+}
+
+export async function fetchKiaSummary(
+  signal?: AbortSignal,
+): Promise<KiaSummary> {
+  const payload = await fetchJson(
+    `${API_BASE}/kia/summary?year=${YEAR}`,
+    signal,
+    "KIA summary",
+  );
+  if (!isRecord(payload) || !isRecord(payload.data)) {
+    throw new Error("KIA summary API returned an invalid data format.");
+  }
+  return payload.data as KiaSummary;
+}
+
+export async function fetchKiaTable(
+  table: string,
+  signal?: AbortSignal,
+): Promise<KiaTableRow[]> {
+  const payload = await fetchJson(
+    `${API_BASE}/kia/table?year=${YEAR}&table=${encodeURIComponent(table)}`,
+    signal,
+    "KIA table",
+  );
+  if (!isRecord(payload) || !Array.isArray(payload.data)) {
+    throw new Error("KIA table API returned an invalid data format.");
+  }
+  return payload.data as KiaTableRow[];
+}
+
 export { fetchPopulationSummary };
