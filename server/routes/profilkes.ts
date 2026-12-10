@@ -13,6 +13,26 @@ import { pool } from "../db.ts";
 // data_quality_flag='source_error', percentages >100% are kept as-is
 // with data_quality_flag='pct_over_100_needs_confirmation'.
 
+interface WilayahRow extends RowDataPacket {
+  kecamatan: string;
+  luas: string | number;
+  jumlah_desa: number;
+  jumlah_penduduk: number;
+  jumlah_rumah_tangga: number;
+}
+
+interface PendudukRow extends RowDataPacket {
+  umur: string;
+  lakiLaki: string | number;
+  perempuan: string | number;
+}
+
+interface PendidikanRow extends RowDataPacket {
+  pendidikan: string;
+  lakiLaki: string | number;
+  perempuan: string | number;
+}
+
 interface IndicatorRow extends RowDataPacket {
   metricCode: string;
   metricName: string;
@@ -159,6 +179,81 @@ router.get("/demography/districts", async (request, response) => {
     });
   } catch {
     response.status(500).json({ error: "Unable to load district data." });
+  }
+});
+
+// GET /api/demography/wilayah
+// Sumber: tabel demografi_wilayah (17 kecamatan Situbondo).
+router.get("/demography/wilayah", async (_request, response) => {
+  try {
+    const [rows] = await pool.query<WilayahRow[]>(
+      `SELECT kecamatan, luas, jumlah_desa, jumlah_penduduk, jumlah_rumah_tangga
+       FROM demografi_wilayah
+       ORDER BY id ASC`,
+    );
+    response.json({
+      data: rows.map((r) => ({
+        kecamatan: r.kecamatan,
+        luasWilayah: toNumber(r.luas),
+        jumlahDesa: toNumber(r.jumlah_desa),
+        jumlahPenduduk: toNumber(r.jumlah_penduduk),
+        jumlahRumahTangga: toNumber(r.jumlah_rumah_tangga),
+      })),
+    });
+  } catch {
+    response.status(500).json({ error: "Unable to load wilayah data." });
+  }
+});
+
+// GET /api/demography/penduduk
+// Sumber: tabel demografi_penduduk — 16 kelompok umur, tanpa kolom tahun.
+router.get("/demography/penduduk", async (_request, response) => {
+  try {
+    const [rows] = await pool.query<PendudukRow[]>(
+      `SELECT umur, \`laki-laki\` AS lakiLaki, perempuan
+       FROM demografi_penduduk
+       ORDER BY id ASC`,
+    );
+    response.json({
+      data: rows.map((r) => {
+        const male = toNumber(r.lakiLaki);
+        const female = toNumber(r.perempuan);
+        return {
+          umur: r.umur,
+          lakiLaki: male,
+          perempuan: female,
+          total: male !== null && female !== null ? male + female : null,
+        };
+      }),
+    });
+  } catch {
+    response.status(500).json({ error: "Unable to load population data." });
+  }
+});
+
+// GET /api/demography/pendidikan
+// Sumber: tabel demografi_pendidikan — 9 jenjang pendidikan.
+router.get("/demography/pendidikan", async (_request, response) => {
+  try {
+    const [rows] = await pool.query<PendidikanRow[]>(
+      `SELECT pendidikan, \`laki-laki\` AS lakiLaki, perempuan
+       FROM demografi_pendidikan
+       ORDER BY id ASC`,
+    );
+    response.json({
+      data: rows.map((r) => {
+        const male = toNumber(r.lakiLaki);
+        const female = toNumber(r.perempuan);
+        return {
+          pendidikan: r.pendidikan,
+          lakiLaki: male,
+          perempuan: female,
+          total: male !== null && female !== null ? male + female : null,
+        };
+      }),
+    });
+  } catch {
+    response.status(500).json({ error: "Unable to load education data." });
   }
 });
 

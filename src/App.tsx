@@ -5,6 +5,7 @@ import Home from "./pages/Dashboard/Ecommerce";
 import NotFound from "./pages/OtherPage/NotFound";
 import ComingSoonPage from "./pages/Profilkes/ComingSoonPage";
 import DemografiPage from "./pages/Profilkes/DemografiPage";
+import GambaranUmumPage from "./pages/Profilkes/GambaranUmumPage";
 import PelayananKesehatanPage from "./pages/Profilkes/PelayananKesehatanPage";
 import ResumePage from "./pages/Profilkes/ResumePage";
 import SdmkPage from "./pages/Profilkes/SdmkPage";
@@ -28,6 +29,7 @@ export default function App() {
             <Route index path="/" element={<Home />} />
 
             {/* Overview */}
+            <Route path="/gambaran-umum" element={<GambaranUmumPage />} />
             <Route path="/demografi" element={<DemografiPage />} />
             <Route path="/resume" element={<ResumePage />} />
 

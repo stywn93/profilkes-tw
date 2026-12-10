@@ -470,6 +470,30 @@
   @apply hidden!;
 }
 
+/* Leaflet — peta kecamatan Situbondo */
+.situbondo-map .leaflet-container {
+  @apply bg-gray-100 dark:bg-gray-900;
+}
+
+/* OSM hanya punya basemap terang; filter ini membuatnya nyaman di mode gelap.
+   Hanya tile pane yang difilter, polygon choropleth tetap memakai warna aslinya. */
+.dark .situbondo-map .leaflet-tile-pane {
+  filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg)
+    saturate(0.3) brightness(0.7);
+}
+
+.situbondo-map .leaflet-control-attribution {
+  @apply rounded-tl-md border-0! bg-white/80! text-theme-xs! text-gray-500! dark:bg-gray-900/80! dark:text-gray-400!;
+}
+
+.situbondo-map-tooltip {
+  @apply rounded-lg! border-gray-200! bg-white! px-3! py-2! text-theme-xs! text-gray-700! shadow-theme-lg! dark:border-gray-800! dark:bg-gray-900! dark:text-gray-300!;
+}
+
+.situbondo-map-tooltip::before {
+  display: none;
+}
+
 .form-check-input:checked ~ span {
   @apply border-[6px] border-brand-500 bg-brand-500 dark:border-brand-500;
 }
