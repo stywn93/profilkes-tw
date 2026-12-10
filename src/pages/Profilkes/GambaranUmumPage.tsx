@@ -1,8 +1,11 @@
 import PageMeta from "@/components/common/PageMeta";
+import DemografiPendidikanChart from "@/components/ecommerce/DemografiPendidikanChart";
 import DemografiPendudukPyramid from "@/components/ecommerce/DemografiPendudukPyramid";
 import {
+  fetchPendidikan,
   fetchPenduduk,
   fetchWilayah,
+  type PendidikanRow,
   type PendudukAgeGroup,
   type WilayahDistrict,
 } from "@/components/ecommerce/profilkesApi";
@@ -25,6 +28,9 @@ export default function GambaranUmumPage() {
   const [pendudukData, setPendudukData] = useState<PendudukAgeGroup[]>([]);
   const [pendudukIsLoading, setPendudukIsLoading] = useState(true);
   const [pendudukError, setPendudukError] = useState<string | null>(null);
+  const [pendidikanData, setPendidikanData] = useState<PendidikanRow[]>([]);
+  const [pendidikanIsLoading, setPendidikanIsLoading] = useState(true);
+  const [pendidikanError, setPendidikanError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -58,6 +64,20 @@ export default function GambaranUmumPage() {
       })
       .finally(() => {
         if (isActive) setPendudukIsLoading(false);
+      });
+
+    fetchPendidikan(controller.signal)
+      .then((rows) => {
+        if (isActive) setPendidikanData(rows);
+      })
+      .catch((err: unknown) => {
+        if (isAbort(err)) return;
+        setPendidikanError(
+          err instanceof Error ? err.message : "Gagal memuat data pendidikan.",
+        );
+      })
+      .finally(() => {
+        if (isActive) setPendidikanIsLoading(false);
       });
 
     return () => {
@@ -143,6 +163,14 @@ export default function GambaranUmumPage() {
             data={pendudukData}
             isLoading={pendudukIsLoading}
             error={pendudukError}
+          />
+        </div>
+
+        <div className="col-span-12">
+          <DemografiPendidikanChart
+            data={pendidikanData}
+            isLoading={pendidikanIsLoading}
+            error={pendidikanError}
           />
         </div>
       </div>

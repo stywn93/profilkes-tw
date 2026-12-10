@@ -69,6 +69,14 @@ export interface PendudukAgeGroup {
   total: number | null;
 }
 
+// Tabel demografi_pendidikan (9 jenjang) — dipakai donut komposisi pendidikan.
+export interface PendidikanRow {
+  pendidikan: string;
+  lakiLaki: number | null;
+  perempuan: number | null;
+  total: number | null;
+}
+
 export interface HospitalPerformance {
   hospital: string;
   tempatTidur: number | null;
@@ -175,6 +183,20 @@ export async function fetchPenduduk(
     throw new Error("Penduduk API returned an invalid data format.");
   }
   return payload.data as PendudukAgeGroup[];
+}
+
+export async function fetchPendidikan(
+  signal?: AbortSignal,
+): Promise<PendidikanRow[]> {
+  const payload = await fetchJson(
+    `${API_BASE}/demography/pendidikan`,
+    signal,
+    "Pendidikan",
+  );
+  if (!isRecord(payload) || !Array.isArray(payload.data)) {
+    throw new Error("Pendidikan API returned an invalid data format.");
+  }
+  return payload.data as PendidikanRow[];
 }
 
 export async function fetchHospitalPerformance(

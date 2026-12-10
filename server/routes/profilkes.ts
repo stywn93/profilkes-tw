@@ -27,6 +27,12 @@ interface PendudukRow extends RowDataPacket {
   perempuan: string | number;
 }
 
+interface PendidikanRow extends RowDataPacket {
+  pendidikan: string;
+  lakiLaki: string | number;
+  perempuan: string | number;
+}
+
 interface IndicatorRow extends RowDataPacket {
   metricCode: string;
   metricName: string;
@@ -222,6 +228,32 @@ router.get("/demography/penduduk", async (_request, response) => {
     });
   } catch {
     response.status(500).json({ error: "Unable to load population data." });
+  }
+});
+
+// GET /api/demography/pendidikan
+// Sumber: tabel demografi_pendidikan — 9 jenjang pendidikan.
+router.get("/demography/pendidikan", async (_request, response) => {
+  try {
+    const [rows] = await pool.query<PendidikanRow[]>(
+      `SELECT pendidikan, \`laki-laki\` AS lakiLaki, perempuan
+       FROM demografi_pendidikan
+       ORDER BY id ASC`,
+    );
+    response.json({
+      data: rows.map((r) => {
+        const male = toNumber(r.lakiLaki);
+        const female = toNumber(r.perempuan);
+        return {
+          pendidikan: r.pendidikan,
+          lakiLaki: male,
+          perempuan: female,
+          total: male !== null && female !== null ? male + female : null,
+        };
+      }),
+    });
+  } catch {
+    response.status(500).json({ error: "Unable to load education data." });
   }
 });
 
