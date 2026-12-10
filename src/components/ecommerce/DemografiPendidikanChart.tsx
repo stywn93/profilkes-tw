@@ -245,7 +245,7 @@ export default function DemografiPendidikanChart({
       )}
 
       <p className="mt-3 text-theme-xs text-gray-400 dark:text-gray-500">
-        Sumber: tabel demografi_pendidikan.
+        Sumber: Tabel 3 Profil Kesehatan Kabupaten Situbondo 2026 (Dinas Kesehatan Kabupaten Situbondo, 2026)
       </p>
     </div>
   );
