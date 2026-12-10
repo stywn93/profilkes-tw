@@ -91,6 +91,18 @@ export interface SaranaFasilitasRow {
   total: number;
 }
 
+// Tabel sarana_kunjungan_pasien (51 fasilitas, rajal/ranap × L/P).
+export interface KunjunganPasienRow {
+  fasilitasKesehatan: string;
+  rajalLaki: number;
+  rajalPerempuan: number;
+  ranapLaki: number;
+  ranapPerempuan: number;
+  rajalTotal: number;
+  ranapTotal: number;
+  total: number;
+}
+
 export interface HospitalPerformance {
   hospital: string;
   tempatTidur: number | null;
@@ -225,6 +237,20 @@ export async function fetchSaranaFasilitas(
     throw new Error("Sarana fasilitas API returned an invalid data format.");
   }
   return payload.data as SaranaFasilitasRow[];
+}
+
+export async function fetchKunjunganPasien(
+  signal?: AbortSignal,
+): Promise<KunjunganPasienRow[]> {
+  const payload = await fetchJson(
+    `${API_BASE}/facilities/visits`,
+    signal,
+    "Kunjungan pasien",
+  );
+  if (!isRecord(payload) || !Array.isArray(payload.data)) {
+    throw new Error("Kunjungan pasien API returned an invalid data format.");
+  }
+  return payload.data as KunjunganPasienRow[];
 }
 
 export async function fetchHospitalPerformance(

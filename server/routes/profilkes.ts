@@ -45,6 +45,14 @@ interface SaranaFasilitasRow extends RowDataPacket {
   ormas: number;
 }
 
+interface KunjunganRow extends RowDataPacket {
+  fasilitasKesehatan: string;
+  rajalLaki: number;
+  rajalPerempuan: number;
+  ranapLaki: number;
+  ranapPerempuan: number;
+}
+
 interface IndicatorRow extends RowDataPacket {
   metricCode: string;
   metricName: string;
@@ -309,6 +317,41 @@ router.get("/facilities/sarana", async (_request, response) => {
     });
   } catch {
     response.status(500).json({ error: "Unable to load health facilities." });
+  }
+});
+
+// GET /api/facilities/visits
+// Sumber: tabel sarana_kunjungan_pasien (51 fasilitas, rajal/ranap × L/P).
+router.get("/facilities/visits", async (_request, response) => {
+  try {
+    const [rows] = await pool.query<KunjunganRow[]>(
+      `SELECT fasilitas_kesehatan AS fasilitasKesehatan,
+              rajal_laki AS rajalLaki, rajal_perempuan AS rajalPerempuan,
+              ranap_laki AS ranapLaki, ranap_perempuan AS ranapPerempuan
+       FROM sarana_kunjungan_pasien
+       ORDER BY id ASC`,
+    );
+    response.json({
+      data: rows.map((r) => {
+        const row = {
+          fasilitasKesehatan: r.fasilitasKesehatan,
+          rajalLaki: Number(r.rajalLaki),
+          rajalPerempuan: Number(r.rajalPerempuan),
+          ranapLaki: Number(r.ranapLaki),
+          ranapPerempuan: Number(r.ranapPerempuan),
+        };
+        const rajalTotal = row.rajalLaki + row.rajalPerempuan;
+        const ranapTotal = row.ranapLaki + row.ranapPerempuan;
+        return {
+          ...row,
+          rajalTotal,
+          ranapTotal,
+          total: rajalTotal + ranapTotal,
+        };
+      }),
+    });
+  } catch {
+    response.status(500).json({ error: "Unable to load patient visits." });
   }
 });
 

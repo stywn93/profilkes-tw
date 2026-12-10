@@ -7,6 +7,7 @@ import ComingSoonPage from "./pages/Profilkes/ComingSoonPage";
 import DemografiPage from "./pages/Profilkes/DemografiPage";
 import FasilitasKesehatanPage from "./pages/Profilkes/FasilitasKesehatanPage";
 import GambaranUmumPage from "./pages/Profilkes/GambaranUmumPage";
+import KunjunganPasienPage from "./pages/Profilkes/KunjunganPasienPage";
 import PelayananKesehatanPage from "./pages/Profilkes/PelayananKesehatanPage";
 import ResumePage from "./pages/Profilkes/ResumePage";
 import SdmkPage from "./pages/Profilkes/SdmkPage";
@@ -36,6 +37,7 @@ export default function App() {
 
             {/* Sarana Kesehatan */}
             <Route path="/fasilitas-kesehatan" element={<FasilitasKesehatanPage />} />
+            <Route path="/kunjungan-pasien" element={<KunjunganPasienPage />} />
 
             {/* Pelayanan Kesehatan */}
             <Route path="/pelayanan-kesehatan" element={<PelayananKesehatanPage />} />

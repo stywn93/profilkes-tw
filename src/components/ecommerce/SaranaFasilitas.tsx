@@ -414,7 +414,7 @@ export function SaranaFasilitasTable({ data, isLoading, error }: SaranaSectionPr
       )}
 
       <p className="mt-3 text-theme-xs text-gray-400 dark:text-gray-500">
-        Sumber: tabel sarana_fasilitas_kesehatan.
+        Sumber : Tabel 4 Profil Kesehatan Kabupaten Situbondo 2026 (Dinas Kesehatan Kabupaten Situbondo, 2026)
       </p>
     </div>
   );
