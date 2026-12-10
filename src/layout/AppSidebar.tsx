@@ -44,10 +44,7 @@ const navItems: NavItem[] = [
   {
     icon: <PieChartIcon fontSize={24} />,
     name: "Gambaran Umum",
-    subItems: [
-      { name: "Demografi Penduduk", path: "/demografi" },
-      { name: "Resume Indikator", path: "/resume" },
-    ],
+    path: "/gambaran-umum",
   },
   {
     icon: <TableIcon fontSize={24} />,
