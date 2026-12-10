@@ -61,6 +61,14 @@ export interface WilayahDistrict {
   jumlahRumahTangga: number | null;
 }
 
+// Tabel demografi_penduduk (16 kelompok umur) — dipakai piramida penduduk.
+export interface PendudukAgeGroup {
+  umur: string;
+  lakiLaki: number | null;
+  perempuan: number | null;
+  total: number | null;
+}
+
 export interface HospitalPerformance {
   hospital: string;
   tempatTidur: number | null;
@@ -153,6 +161,20 @@ export async function fetchWilayah(
     throw new Error("Wilayah API returned an invalid data format.");
   }
   return payload.data as WilayahDistrict[];
+}
+
+export async function fetchPenduduk(
+  signal?: AbortSignal,
+): Promise<PendudukAgeGroup[]> {
+  const payload = await fetchJson(
+    `${API_BASE}/demography/penduduk`,
+    signal,
+    "Penduduk",
+  );
+  if (!isRecord(payload) || !Array.isArray(payload.data)) {
+    throw new Error("Penduduk API returned an invalid data format.");
+  }
+  return payload.data as PendudukAgeGroup[];
 }
 
 export async function fetchHospitalPerformance(

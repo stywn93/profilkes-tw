@@ -21,6 +21,12 @@ interface WilayahRow extends RowDataPacket {
   jumlah_rumah_tangga: number;
 }
 
+interface PendudukRow extends RowDataPacket {
+  umur: string;
+  lakiLaki: string | number;
+  perempuan: string | number;
+}
+
 interface IndicatorRow extends RowDataPacket {
   metricCode: string;
   metricName: string;
@@ -190,6 +196,32 @@ router.get("/demography/wilayah", async (_request, response) => {
     });
   } catch {
     response.status(500).json({ error: "Unable to load wilayah data." });
+  }
+});
+
+// GET /api/demography/penduduk
+// Sumber: tabel demografi_penduduk — 16 kelompok umur, tanpa kolom tahun.
+router.get("/demography/penduduk", async (_request, response) => {
+  try {
+    const [rows] = await pool.query<PendudukRow[]>(
+      `SELECT umur, \`laki-laki\` AS lakiLaki, perempuan
+       FROM demografi_penduduk
+       ORDER BY id ASC`,
+    );
+    response.json({
+      data: rows.map((r) => {
+        const male = toNumber(r.lakiLaki);
+        const female = toNumber(r.perempuan);
+        return {
+          umur: r.umur,
+          lakiLaki: male,
+          perempuan: female,
+          total: male !== null && female !== null ? male + female : null,
+        };
+      }),
+    });
+  } catch {
+    response.status(500).json({ error: "Unable to load population data." });
   }
 });
 

@@ -1,6 +1,9 @@
 import PageMeta from "@/components/common/PageMeta";
+import DemografiPendudukPyramid from "@/components/ecommerce/DemografiPendudukPyramid";
 import {
+  fetchPenduduk,
   fetchWilayah,
+  type PendudukAgeGroup,
   type WilayahDistrict,
 } from "@/components/ecommerce/profilkesApi";
 import SitubondoDistrictMap from "@/components/maps/SitubondoDistrictMap";
@@ -19,23 +22,42 @@ export default function GambaranUmumPage() {
   const [data, setData] = useState<WilayahDistrict[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [pendudukData, setPendudukData] = useState<PendudukAgeGroup[]>([]);
+  const [pendudukIsLoading, setPendudukIsLoading] = useState(true);
+  const [pendudukError, setPendudukError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
     let isActive = true;
+    const isAbort = (err: unknown) =>
+      !isActive || (err instanceof Error && err.name === "AbortError");
 
     fetchWilayah(controller.signal)
       .then((rows) => {
         if (isActive) setData(rows);
       })
       .catch((err: unknown) => {
-        if (!isActive || (err instanceof Error && err.name === "AbortError")) return;
+        if (isAbort(err)) return;
         setError(
           err instanceof Error ? err.message : "Gagal memuat data wilayah.",
         );
       })
       .finally(() => {
         if (isActive) setIsLoading(false);
+      });
+
+    fetchPenduduk(controller.signal)
+      .then((rows) => {
+        if (isActive) setPendudukData(rows);
+      })
+      .catch((err: unknown) => {
+        if (isAbort(err)) return;
+        setPendudukError(
+          err instanceof Error ? err.message : "Gagal memuat data penduduk.",
+        );
+      })
+      .finally(() => {
+        if (isActive) setPendudukIsLoading(false);
       });
 
     return () => {
@@ -113,6 +135,14 @@ export default function GambaranUmumPage() {
             data={data}
             isLoading={isLoading}
             error={error}
+          />
+        </div>
+
+        <div className="col-span-12">
+          <DemografiPendudukPyramid
+            data={pendudukData}
+            isLoading={pendudukIsLoading}
+            error={pendudukError}
           />
         </div>
       </div>

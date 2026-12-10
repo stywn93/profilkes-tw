@@ -469,8 +469,7 @@ export default function SitubondoDistrictMap({
       )}
 
       <p className="mt-3 text-theme-xs text-gray-400 dark:text-gray-500">
-        Batas wilayah: cahyadsn/wilayah_boundaries (MIT, disederhanakan). Data:
-        tabel demografi_wilayah.
+        Sumber Data : Tabel 1 Profil Kesehatan Kabupaten Situbondo 2026 (Dinas Kesehatan Kabupaten Situbondo, 2026)
       </p>
     </div>
   );
