@@ -13,6 +13,14 @@ import { pool } from "../db.ts";
 // data_quality_flag='source_error', percentages >100% are kept as-is
 // with data_quality_flag='pct_over_100_needs_confirmation'.
 
+interface WilayahRow extends RowDataPacket {
+  kecamatan: string;
+  luas: string | number;
+  jumlah_desa: number;
+  jumlah_penduduk: number;
+  jumlah_rumah_tangga: number;
+}
+
 interface IndicatorRow extends RowDataPacket {
   metricCode: string;
   metricName: string;
@@ -159,6 +167,29 @@ router.get("/demography/districts", async (request, response) => {
     });
   } catch {
     response.status(500).json({ error: "Unable to load district data." });
+  }
+});
+
+// GET /api/demography/wilayah
+// Sumber: tabel demografi_wilayah (17 kecamatan Situbondo).
+router.get("/demography/wilayah", async (_request, response) => {
+  try {
+    const [rows] = await pool.query<WilayahRow[]>(
+      `SELECT kecamatan, luas, jumlah_desa, jumlah_penduduk, jumlah_rumah_tangga
+       FROM demografi_wilayah
+       ORDER BY id ASC`,
+    );
+    response.json({
+      data: rows.map((r) => ({
+        kecamatan: r.kecamatan,
+        luasWilayah: toNumber(r.luas),
+        jumlahDesa: toNumber(r.jumlah_desa),
+        jumlahPenduduk: toNumber(r.jumlah_penduduk),
+        jumlahRumahTangga: toNumber(r.jumlah_rumah_tangga),
+      })),
+    });
+  } catch {
+    response.status(500).json({ error: "Unable to load wilayah data." });
   }
 });
 

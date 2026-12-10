@@ -52,6 +52,15 @@ export interface District {
   kepadatan: number | null;
 }
 
+// Tabel demografi_wilayah (17 kecamatan Situbondo) — dipakai peta kecamatan.
+export interface WilayahDistrict {
+  kecamatan: string;
+  luasWilayah: number | null;
+  jumlahDesa: number | null;
+  jumlahPenduduk: number | null;
+  jumlahRumahTangga: number | null;
+}
+
 export interface HospitalPerformance {
   hospital: string;
   tempatTidur: number | null;
@@ -130,6 +139,20 @@ export async function fetchDistricts(
     throw new Error("Districts API returned an invalid data format.");
   }
   return payload as unknown as { data: District[]; total: District };
+}
+
+export async function fetchWilayah(
+  signal?: AbortSignal,
+): Promise<WilayahDistrict[]> {
+  const payload = await fetchJson(
+    `${API_BASE}/demography/wilayah`,
+    signal,
+    "Wilayah",
+  );
+  if (!isRecord(payload) || !Array.isArray(payload.data)) {
+    throw new Error("Wilayah API returned an invalid data format.");
+  }
+  return payload.data as WilayahDistrict[];
 }
 
 export async function fetchHospitalPerformance(
@@ -284,7 +307,7 @@ export async function fetchKiaSummary(
   if (!isRecord(payload) || !isRecord(payload.data)) {
     throw new Error("KIA summary API returned an invalid data format.");
   }
-  return payload.data as KiaSummary;
+  return payload.data as unknown as KiaSummary;
 }
 
 export async function fetchKiaTable(
