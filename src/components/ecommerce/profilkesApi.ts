@@ -77,6 +77,20 @@ export interface PendidikanRow {
   total: number | null;
 }
 
+// Tabel sarana_fasilitas_kesehatan (29 jenis sarana, 8 kepemilikan).
+export interface SaranaFasilitasRow {
+  fasilitasKesehatan: string;
+  kemenkes: number;
+  pemprov: number;
+  pemkab: number;
+  tniPolri: number;
+  bumn: number;
+  swasta: number;
+  kemenkumham: number;
+  ormas: number;
+  total: number;
+}
+
 export interface HospitalPerformance {
   hospital: string;
   tempatTidur: number | null;
@@ -197,6 +211,20 @@ export async function fetchPendidikan(
     throw new Error("Pendidikan API returned an invalid data format.");
   }
   return payload.data as PendidikanRow[];
+}
+
+export async function fetchSaranaFasilitas(
+  signal?: AbortSignal,
+): Promise<SaranaFasilitasRow[]> {
+  const payload = await fetchJson(
+    `${API_BASE}/facilities/sarana`,
+    signal,
+    "Sarana fasilitas kesehatan",
+  );
+  if (!isRecord(payload) || !Array.isArray(payload.data)) {
+    throw new Error("Sarana fasilitas API returned an invalid data format.");
+  }
+  return payload.data as SaranaFasilitasRow[];
 }
 
 export async function fetchHospitalPerformance(

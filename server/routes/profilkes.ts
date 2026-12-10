@@ -33,6 +33,18 @@ interface PendidikanRow extends RowDataPacket {
   perempuan: string | number;
 }
 
+interface SaranaFasilitasRow extends RowDataPacket {
+  fasilitasKesehatan: string;
+  kemenkes: number;
+  pemprov: number;
+  pemkab: number;
+  tniPolri: number;
+  bumn: number;
+  swasta: number;
+  kemenkumham: number;
+  ormas: number;
+}
+
 interface IndicatorRow extends RowDataPacket {
   metricCode: string;
   metricName: string;
@@ -254,6 +266,49 @@ router.get("/demography/pendidikan", async (_request, response) => {
     });
   } catch {
     response.status(500).json({ error: "Unable to load education data." });
+  }
+});
+
+// GET /api/facilities/sarana
+// Sumber: tabel sarana_fasilitas_kesehatan (29 jenis sarana, 8 kepemilikan).
+router.get("/facilities/sarana", async (_request, response) => {
+  try {
+    const [rows] = await pool.query<SaranaFasilitasRow[]>(
+      `SELECT fasilitas_kesehatan AS fasilitasKesehatan,
+              kemenkes, pemprov, pemkab, tni_polri AS tniPolri,
+              bumn, swasta, kemenkumham, ormas
+       FROM sarana_fasilitas_kesehatan
+       ORDER BY id ASC`,
+    );
+    response.json({
+      data: rows.map((r) => {
+        const row = {
+          fasilitasKesehatan: r.fasilitasKesehatan,
+          kemenkes: Number(r.kemenkes),
+          pemprov: Number(r.pemprov),
+          pemkab: Number(r.pemkab),
+          tniPolri: Number(r.tniPolri),
+          bumn: Number(r.bumn),
+          swasta: Number(r.swasta),
+          kemenkumham: Number(r.kemenkumham),
+          ormas: Number(r.ormas),
+        };
+        return {
+          ...row,
+          total:
+            row.kemenkes +
+            row.pemprov +
+            row.pemkab +
+            row.tniPolri +
+            row.bumn +
+            row.swasta +
+            row.kemenkumham +
+            row.ormas,
+        };
+      }),
+    });
+  } catch {
+    response.status(500).json({ error: "Unable to load health facilities." });
   }
 });
 
